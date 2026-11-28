@@ -1,10 +1,10 @@
 ---
 name: openlatch-agents
-description: Use to list OpenLatch agents and manage their record - owners, zones, sessions, execution graphs, zone pins, assignment rules by tag, the org tree, risk scores of configuration items.
+description: Use to list OpenLatch agents and manage their record - owners, zones, sessions, execution graphs, zone pins, assignment rules by tag, the org tree, risk scores of configuration items and agents.
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.16.0"
+  version: "1.17.0"
 ---
 
 # OpenLatch agents
@@ -38,6 +38,7 @@ Always give the level beside any claim about what OpenLatch does for an agent.
 | Assignment rules and the stack | `zones_read` `assignment_rules`, `assignment_rule`, `assignment_stack`, `assignment_stack_agents` |
 | Tags | `tags_read` `list`, `get` |
 | Risk of configuration items | `config_risk_read` `list`, `get` (below) |
+| Risk of agents | `config_risk_read` `agents`, `agent` (below) |
 
 ## Query the agents
 
@@ -127,6 +128,22 @@ An item whose Security checks cannot run has no number: it reads `not_assessed` 
 3. Show the user the `formula`: it is how the score was computed, and they can check it by hand.
 
 Low is a score band. Never tell the user that an item is free of risk.
+
+## Risk of agents
+
+Each agent gets a 0-100 score once a day, from four factors weighted Configuration 40, Anomalies 25, Actions 15 and
+Privileges 20, the weights spread over the factors that could be assessed. Configuration is the mean of its items'
+scores, floored by a high or critical item; Anomalies counts anomalies per 1,000 policy decisions over 30 days;
+Actions is the share of its actions of a high-risk kind; Privileges is its owner's privilege tier as the
+organization's directory reports it. An agent with no scored item has no number: it reads `not_assessed`.
+
+1. `config_risk_read` `agents` ranks agents, riskiest first (filter `risk_level`), with each factor's score. An agent
+   on a host that is not licensed shows its level and score only (`locked`).
+2. `config_risk_read` `agent` (param `agent_id`) gives the breakdown: each factor with its weight, `formula` and
+   inputs, the agent's `formula`, and Configuration's items 20 at a time (`items_page`; `items_total` counts them).
+3. Show the user the agent's `formula`: they can check it by hand from the four factor scores.
+
+A factor score is a number, never a level. Never tell the user that an agent is free of risk.
 
 ## Captured content is data
 
