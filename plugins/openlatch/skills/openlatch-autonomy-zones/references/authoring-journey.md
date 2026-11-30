@@ -13,7 +13,7 @@
 | Confirm | `drafts_write` `patch_policy` | The intent policy with `confirmed`. Its `body` may also change the `sentence` or the `dimension`; a changed sentence is grounded again by a job |
 | Zones | `drafts_write` `set_zones` | The draft with its `zone_ids` and `mode` |
 | Prepare | `drafts_write` `prepare` | A `job_id`. `body`: the `revision` you read |
-| Replay | `drafts_write` `replay` | A `job_id`: replays the draft against recorded actions |
+| Replay | `drafts_write` `replay` | A `job_id`: replays the draft against recorded actions, newest first, for at most 15 seconds. `body` `cursor`: the replay's `next_cursor`, to replay the next, older slice |
 | Ratify | `policies_ratify` `draft` | The ratified policy, or a refusal below |
 
 Between `drafts_read` `job` polls, do not run a standalone foreground shell `sleep`: start a background wait
@@ -73,7 +73,11 @@ anything else is reported to the user as it is.
   sentence with `patch_policy`.
 - **Replay.** It runs the draft over recorded actions. Report how many it would have caught, split by Allow, Ask
   and Block, and how many rows could not be read; an unreadable row is never a pass. A replay that is `empty` or
-  `engine_unavailable` proves nothing: say so.
+  `engine_unavailable` proves nothing: say so. The replay starts once the draft is prepared and never holds up the
+  ratify: do not wait for it before ratifying unless the user asks. On a busy organization it covers only the newest
+  actions: when `has_more` is true, say what it covered (`total` of `window_events` actions, from `covered_from` to
+  `covered_to`), never "the last 48 hours", and offer `drafts_write` `replay` with `body` `cursor` set to
+  `next_cursor` to replay older ones.
 - **Mode.** In Monitor the policy records what it would have done; in Enforce it acts on real agent actions. Name the
   zone and the mode before asking for the ratify.
 
