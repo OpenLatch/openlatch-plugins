@@ -3,8 +3,8 @@
 // The `sync-guard` check. A required check on every destination of the skills sync: it decides,
 // from a pull request's metadata alone, whether the PR may merge without a person.
 //
-//   a sync PR   head branch `skills-sync/<version>` in this repository: passes only when the
-//               release GitHub App opened it, every changed path (and, for a rename, its
+//   a sync PR   head branch `skills-sync/<version>` in this repository: passes only when one of
+//               the accepted CI Apps opened it, every changed path (and, for a rename, its
 //               previous path) is in the allowlist, and nothing under `.github/` changes;
 //   any other   passes when no changed path is in the allowlist or the protected list; one that
 //               touches either passes only with an approving review on its current head commit
@@ -22,7 +22,8 @@
 //   SYNC_GUARD_ALLOWLIST                         the generated paths: globs, comma or newline separated
 //   SYNC_GUARD_PROTECTED                         optional: hand-maintained paths that need a
 //                                                maintainer's review, same syntax
-//   SYNC_GUARD_APP_LOGIN                         the release App's bot login
+//   SYNC_GUARD_APP_LOGINS                        the bot logins allowed to open a sync PR, comma
+//                                                or newline separated
 
 import { pathToFileURL } from "node:url";
 
@@ -73,7 +74,7 @@ const norm = (login) => (login ?? "").toLowerCase();
  *   commits?: PrCommit[],
  *   allowlist: string[],
  *   protectedPaths?: string[],
- *   appLogin: string,
+ *   appLogins: string[],
  * }} input `reviews` oldest first; `permissions` maps a reviewer's login to the repository
  *   permission level (`admin`, `maintain`, `write`, `triage`, `read`, `none`); `commits` are the
  *   PR's commits, whose authors and committers cannot approve it; `protectedPaths`
@@ -88,7 +89,7 @@ export function judge({
 	commits = [],
 	allowlist,
 	protectedPaths = [],
-	appLogin,
+	appLogins,
 }) {
 	/** @type {string[]} */
 	const reasons = [];
@@ -108,8 +109,11 @@ export function judge({
 		pr.head.repo?.full_name === pr.base.repo.full_name;
 
 	if (isSync) {
-		if (!appLogin || norm(pr.user?.login) !== norm(appLogin))
-			reasons.push(`a sync PR must be opened by ${appLogin || "the release App"}`);
+		const accepted = appLogins.map(norm);
+		if (accepted.length === 0 || !accepted.includes(norm(pr.user?.login)))
+			reasons.push(
+				`a sync PR must be opened by ${appLogins.length > 0 ? appLogins.join(" or ") : "an accepted CI App"}`,
+			);
 		for (const f of files) {
 			const outside = paths(f).find((p) => !matches(allowlist, p));
 			if (outside !== undefined) reasons.push(`${outside} is outside the sync allowlist`);
@@ -231,7 +235,7 @@ export async function run(env = process.env) {
 		commits,
 		allowlist,
 		protectedPaths: parseAllowlist(env.SYNC_GUARD_PROTECTED),
-		appLogin: env.SYNC_GUARD_APP_LOGIN ?? "",
+		appLogins: parseAllowlist(env.SYNC_GUARD_APP_LOGINS),
 	});
 }
 
