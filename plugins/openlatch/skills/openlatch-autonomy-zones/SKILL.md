@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.19.0"
+  version: "1.20.0"
 ---
 
 # Author an intent policy
@@ -69,9 +69,10 @@ again. Read the draft again with `drafts_read` method `get` after each job.
 - Never use `call_write` to ratify. `policies_ratify` is the one tool that puts intent policies in force.
 - The mode is chosen with the zone (`set_zones`), not per sentence. Say which mode you propose: Monitor records
   what would have happened; Enforce acts.
-- A policy belongs to one zone for its whole life: `zone_ids` names exactly one. Two are refused
-  (`ONE_ZONE_PER_AIP`), and an edit that names another zone is refused (`ZONE_FIXED`). For the same rules in another
-  zone, copy the policy there (`policies_write` method `copy`).
+- A policy belongs to one zone at a time: `zone_ids` names exactly one. Two are refused (`ONE_ZONE_PER_AIP`), and
+  an edit that names another zone is refused (`ZONE_FIXED`). To change a ratified policy's zone, move it
+  (`policies_write` method `move`); for the same rules in another zone as well, copy it there (`policies_write` method
+  `copy`). The `openlatch` skill walks through both.
 
 ## Delete a zone or an org unit
 
@@ -80,7 +81,9 @@ returns `agents_moving` (every agent whose zone the delete changes) and `destina
 layer that places them). `target_zone` is where the zone's intent policies go, not where agents go. Show the user the
 destinations, wait for their yes, then send the same call without `dry_run`; its answer carries the `destinations` of
 the moves it made and `moved_agents`: on a zone delete the agents whose zone changed, on an org unit delete the agents
-whose accountable org unit moved to the parent. The `openlatch-agents` skill has the full walk-through.
+whose accountable org unit moved to the parent. The delete also moves the zone's dictionary tables up to the zone
+above; the preview's `dictionary_conflicts` lists each table that would clash there, and a non-empty list means the
+delete is refused until those tables are renamed or aligned. The `openlatch-agents` skill has the full walk-through.
 
 ## Edit and restore
 
