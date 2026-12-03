@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.19.0"
+  version: "1.20.0"
 ---
 
 # OpenLatch
@@ -32,9 +32,9 @@ Code, or **Check for updates** on the marketplace in claude.ai. Do not update an
 | Term | Meaning |
 | ---- | ------- |
 | Autonomy Zone | The operating envelope of what an agent may do. Any node of the org tree may carry a zone; a node without one inherits the nearest ancestor that has one, so each agent resolves to one effective zone |
-| Intent policy | A rule of the zone, stated as a sentence the customer ratified. The sentences written from one brief make an Agent Intent Policy (AIP), which the tools call a policy: the unit that lives in one zone for its whole life, versioned and moved between modes |
+| Intent policy | A rule of the zone, stated as a sentence the customer ratified. The sentences written from one brief make an Agent Intent Policy (AIP), which the tools call a policy: the unit that lives in one zone at a time, versioned and moved between modes |
 | Dimension | One of five: Quality, Economics, Security, Safety, Compliance |
-| Mode | Disabled, Monitor or Enforce. It belongs to a policy's attachment to its zone, never to one intent policy. A policy belongs to one zone for its whole life: delete it, or copy it to another zone |
+| Mode | Disabled, Monitor or Enforce. It belongs to a policy's attachment to its zone, never to one intent policy. A policy belongs to one zone at a time: move it to another zone, copy it there, or delete it |
 | Anomaly | An agent action that violated an intent policy of a dimension |
 
 Read `references/concepts.md` for the verdicts and modes in detail.
@@ -81,8 +81,8 @@ Authoring a new intent policy, editing a ratified one and restoring an earlier v
 
 Two other writes are available here:
 
-1. **Changing how an existing policy runs.** Read it with `policies_read`, show the user its sentences, then call
-   `policies_write` with the `version` you read. A missing or stale version is refused. See
+1. **Changing how an existing policy runs, moving it or copying it.** Read it with `policies_read`, show the user its
+   sentences, then call `policies_write` with the `version` you read. A missing or stale version is refused. See
    `references/change-policy-mode.md`.
 2. **Assigning a zone** with `zones_write`.
 

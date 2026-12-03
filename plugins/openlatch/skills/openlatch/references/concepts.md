@@ -3,10 +3,12 @@
 ## Modes
 
 A mode belongs to a policy's **attachment to a zone**, never to a single intent policy inside it. A policy is
-in **one zone for its whole life**: a second zone is refused (`ONE_ZONE_PER_AIP`), and a policy never moves. The
-policy applies to the agents of that zone and of every zone beneath it; to run the same rules elsewhere, copy the
-policy to that zone (`policies_write` method `copy`), which makes a new policy with its own history. To stop using
-one, delete it (`policies_write` method `retire`).
+in **one zone at a time**: a second zone is refused (`ONE_ZONE_PER_AIP`). The policy applies to the agents of that
+zone and of every zone beneath it. To change its zone, move it (`policies_write` method `move`): it keeps its id,
+versions, history, mode and open evidence. To run the same rules in another zone as well, copy it there
+(`policies_write` method `copy`): a new policy, ratified and in force at once in the source's mode, with its own
+history. Both carry the dictionary tables the policy's rules read. To stop using one, delete it (`policies_write`
+method `retire`).
 
 | Mode | Effect |
 | ---- | ------ |
