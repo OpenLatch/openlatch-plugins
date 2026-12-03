@@ -58,6 +58,5 @@ jobs:
             LICENSE
             SECURITY.md
           SYNC_GUARD_APP_LOGINS: |
-            openlatch-release-bot[bot]
             openlatch-ci-writer[bot]
         run: node .github/sync-guard/sync-guard.mjs
