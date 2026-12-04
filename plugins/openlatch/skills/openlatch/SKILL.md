@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.21.0"
+  version: "1.21.1"
 ---
 
 # OpenLatch
@@ -57,7 +57,9 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
   and becomes allow-and-flag on Codex CLI, Cursor, OpenCode, GitHub Copilot and Devin. Antigravity asks natively
   when an Ask is delivered to the agent and a person is at the keyboard; in print mode (`agy -p`), and on a surface
   where a hook cannot wait, a hold becomes allow-and-flag. Pi holds in its terminal UI and over RPC; in print and
-  JSON mode a hold becomes allow-and-flag.
+  JSON mode a hold becomes allow-and-flag. DeepSeek Harness asks through its own approval prompt when the policy sends
+  the Ask to the agent, but cannot hold: a hold becomes allow-and-flag. WorkBuddy has no native ask: a hold becomes
+  allow-and-flag.
 
 ## Which tool when
 
