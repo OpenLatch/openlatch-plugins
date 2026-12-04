@@ -4,7 +4,7 @@ description: Use to review OpenLatch anomalies, Asks and held tool calls - list 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.20.0"
+  version: "1.21.0"
 ---
 
 # OpenLatch triage
@@ -42,7 +42,9 @@ An answer's `scope` is `exact_action`, `resource_class`, `rule_agent` or `rule_z
 suggest which fit; a scope its evidence cannot support is refused with `SCOPE_UNAVAILABLE`.
 
 Read the item with `anomalies_read` or `asks_read`, state what you will answer and why, and wait for the user's
-yes. Pass a new `idempotency_key` for every attempt. See `references/triage-flow.md`.
+yes. Pass a new `idempotency_key` for each new request; when a call's outcome is unknown (a timeout, a lost answer),
+resend the same request with the same key, which answers the first result and does nothing twice. See
+`references/triage-flow.md`.
 
 ## Summaries
 

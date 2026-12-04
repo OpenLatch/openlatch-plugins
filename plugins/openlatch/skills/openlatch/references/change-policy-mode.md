@@ -9,7 +9,8 @@
    `body` with the `zone_id` of the attachment to change, and the `version` from step 1 as the top-level `version`.
    A `zone_id` that holds no attachment of the policy is refused (`INHERITED_HERE`). Without a `zone_id` the call
    targets the policy's attachment; a policy with no attachment is refused (`NOT_ATTACHED`). Pass a new
-   `idempotency_key` for every attempt.
+   `idempotency_key` for each new request; when a call's outcome is unknown (a timeout, a lost answer), resend the
+   same request with the same key, which answers the first result and does nothing twice.
 4. A stale or missing `version` is refused: read the policy again and show any change before retrying.
 
 Only a ratified policy can change mode. Enforce is refused (`NOT_ACTIVATABLE`) when no intent policy in it is

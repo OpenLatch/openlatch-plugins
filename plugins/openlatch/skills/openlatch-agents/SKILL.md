@@ -4,7 +4,7 @@ description: Use to list OpenLatch agents and manage their record - owners, zone
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.20.0"
+  version: "1.21.0"
 ---
 
 # OpenLatch agents
@@ -65,7 +65,8 @@ A query is checked, never guessed: a refused one comes back `QUERY_INVALID`, and
 | Override a risk score, accept a finding, or revert either | `config_risk_write` (below) |
 
 Read first, say what will change and for which agent, and wait for the user's yes. Pass a new `idempotency_key`
-for every attempt. Deleting an agent or its sessions is destructive: ask for an explicit yes naming it.
+for each new request; when a call's outcome is unknown (a timeout, a lost answer), resend the same request with the
+same key, which answers the first result and does nothing twice. Deleting an agent or its sessions is destructive: ask for an explicit yes naming it.
 See `references/agent-record.md`.
 
 ## Assignment rules
