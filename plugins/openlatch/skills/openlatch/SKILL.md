@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.21.1"
+  version: "1.21.2"
 ---
 
 # OpenLatch
@@ -59,7 +59,8 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
   where a hook cannot wait, a hold becomes allow-and-flag. Pi holds in its terminal UI and over RPC; in print and
   JSON mode a hold becomes allow-and-flag. DeepSeek Harness asks through its own approval prompt when the policy sends
   the Ask to the agent, but cannot hold: a hold becomes allow-and-flag. WorkBuddy has no native ask: a hold becomes
-  allow-and-flag.
+  allow-and-flag. Mistral Vibe holds by retry: the action is refused until a person approves it, and the agent's
+  retry then goes through; Vibe cloud sessions and hosted Vibe workspaces are not covered.
 
 ## Which tool when
 
