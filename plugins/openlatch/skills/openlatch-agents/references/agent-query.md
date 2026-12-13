@@ -29,6 +29,17 @@ value with spaces or punctuation: `owner = "alice@example.com"`. Durations are `
 | Agents no longer under control | `HAS control_state = no_longer_under_control` |
 | Agents of one owner with an open anomaly | `HAS owner = "alice@example.com" WITH anomaly` |
 | Agents in an org unit and below | `HAS org_unit under "Acme/IT"` |
+| Agents whose model calls went through an Unknown gateway | `WITH model_path HAS gateway_class = unknown` |
+| Agents that used a Claude model in the last 30 days | `WITH model_path HAS model starts_with "claude"` |
+
+## The `model_path` relation
+
+One record per model path an agent's calls used over the last 30 days, as the client reported it: `model`,
+`provider`, `gateway` (the host name), `gateway_class` (`provider_endpoint`, `declared`, `local`, `unknown`) and
+`last_seen` (default condition: within the last 30 days). Its values lag by up to 15 minutes, 30 through a dynamic
+tag. It is listed in the catalog only while the feature is enabled for the organization; until then a query naming it
+is refused (`QUERY_INVALID`, reason `unknown_property`), and an assignment rule cannot use a tag that reads it
+(`TAG_READS_PREVIEW`).
 
 ## Rules
 

@@ -4,7 +4,7 @@ description: Use to list OpenLatch agents and manage their record - owners, zone
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.21.2"
+  version: "1.22.0"
 ---
 
 # OpenLatch agents
@@ -39,6 +39,7 @@ Always give the level beside any claim about what OpenLatch does for an agent.
 | Tags | `tags_read` `list`, `get` |
 | Risk of configuration items | `config_risk_read` `list`, `get` (below) |
 | Risk of agents | `config_risk_read` `agents`, `agent` (below) |
+| Models and gateways | `agents_read` `models`, `model_sessions`, `fleet_models`, `fleet_model_agents` (below) |
 
 ## Query the agents
 
@@ -52,6 +53,26 @@ HAS sanction = shadow WITH anomaly HAS dimension = security
 
 A query is checked, never guessed: a refused one comes back `QUERY_INVALID`, and its `details` give the position
 (`span`) and what was `expected` there. Fix that one place and run it again.
+
+## Models and gateways
+
+Which models an agent's calls used over the last 30 days, through which provider and gateway, one row per model path.
+Every value is reported by the client on the host: a gateway's class (`provider_endpoint`, `declared`, `local`,
+`unknown`) is decided from the host name the client reported, never a lookup, and says nothing of who runs the host.
+
+| To | Method | Arguments |
+| -- | ------ | --------- |
+| One agent's paths, and why none are observed | `models` | `agent_id`; optional `class`, `provider`, `model_ref`, `gateway_ref`, `q`, `sort`, `order` |
+| The sessions behind one of them | `model_sessions` | `agent_id`, the row's `row_key` |
+| The organization's paths, grouped | `fleet_models` | the same filters, `group_by` (`gateway`, `model`, `provider`, `none`), `license` |
+| The agents behind a fleet row | `fleet_model_agents` | the fleet row's `row_key` |
+
+Pages are small (`limit` up to 10, 5 for `fleet_model_agents`); follow `next_page`. Text is cut to 200 characters and
+each gateway's addresses to 5 (`ips_more` counts the rest); refs (`row_key`, `key_ref`, `model_ref`, `gateway_ref`)
+and cursors are whole: pass them back as they are. A fleet row whose agents are all on hosts that are not licensed is
+`locked`, its values `null`; an agent on such a host answers `HOST_NOT_LICENSED`. Cost and tokens stay in Economics.
+To find agents by model or gateway, query them: `WITH model_path HAS gateway_class = unknown`
+(`references/agent-query.md`). While the feature is not enabled for the organization the methods answer `NOT_FOUND`.
 
 ## Change
 
