@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.24.0"
+  version: "1.24.1"
 ---
 
 # OpenLatch
@@ -61,6 +61,9 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
   the Ask to the agent, but cannot hold: a hold becomes allow-and-flag. WorkBuddy has no native ask: a hold becomes
   allow-and-flag. Mistral Vibe holds by retry: the action is refused until a person approves it, and the agent's
   retry then goes through; Vibe cloud sessions and hosted Vibe workspaces are not covered.
+  On macOS and Linux, Hermes Agent holds by retry: the action is refused until a person approves it, and the agent's
+  retry then goes through. Elsewhere a hold degrades to pass and review: the action runs, flagged for review, and
+  the record says so. Hermes Agent running in a container or on a machine without OpenLatch is not covered.
 
 ## Which tool when
 
