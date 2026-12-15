@@ -1,10 +1,10 @@
 ---
 name: openlatch-agents
-description: Use to list OpenLatch agents and manage their record - owners, zones, sessions, execution graphs, zone pins, assignment rules by tag, the org tree, risk scores and their overrides.
+description: Use to list OpenLatch agents and manage their record - owners, zones, sessions, execution graphs, zone pins, assignment rules, the org tree, risk scores and overrides, declared gateways.
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.22.0"
+  version: "1.23.0"
 ---
 
 # OpenLatch agents
@@ -40,6 +40,7 @@ Always give the level beside any claim about what OpenLatch does for an agent.
 | Risk of configuration items | `config_risk_read` `list`, `get` (below) |
 | Risk of agents | `config_risk_read` `agents`, `agent` (below) |
 | Models and gateways | `agents_read` `models`, `model_sessions`, `fleet_models`, `fleet_model_agents` (below) |
+| Declared gateways | `gateways_read` `list`, `get` (below) |
 
 ## Query the agents
 
@@ -74,6 +75,23 @@ and cursors are whole: pass them back as they are. A fleet row whose agents are 
 To find agents by model or gateway, query them: `WITH model_path HAS gateway_class = unknown`
 (`references/agent-query.md`). While the feature is not enabled for the organization the methods answer `NOT_FOUND`.
 
+## Declared gateways
+
+The organization's own gateways (model routers, company proxies, local models), declared once for the whole
+organization: a gateway an agent calls that matches a declaration reads `declared` with its label, any other reads
+`unknown`. Read them with `gateways_read`: `list` (optional `match_type`, `gateway_type`, `q`, `cursor`, `page_size`
+up to 10; newest first) and `get` (`declaration_id`). Values, labels and names are cut to 200 characters; ids and
+cursors are whole.
+
+Change them with `gateways_write`, as the signed-in user (admin and above): `create` (`value`, `label`,
+`gateway_type`), `update` (`declaration_id` and any of `value`, `label`, `gateway_type`), `delete`
+(`declaration_id`). A value is a DNS name, `*.` and a domain, an IP address, a CIDR range or Local (`localhost`, with an
+optional port). The client asks the user to confirm every call; say what will change first. A refused value answers
+its code: `GATEWAY_VALUE_INVALID` (offer `details[0].suggestions` when present), `GATEWAY_WILDCARD_TOO_BROAD`,
+`GATEWAY_COVERS_PROVIDER_ENDPOINT` (a model provider's own endpoint is never a gateway), `GATEWAY_ALREADY_DECLARED`
+(`details[0].declaration_id` names the holder), `GATEWAY_DECLARATION_LIMIT` (500 per organization). A default budget is
+edited in the console only. While the feature is not enabled for the organization both tools answer `NOT_FOUND`.
+
 ## Change
 
 | To | Use |
@@ -84,6 +102,7 @@ To find agents by model or gateway, query them: `WITH model_path HAS gateway_cla
 | Place agents in a zone by tag | `zones_write` (`create_assignment_rule`, `update_assignment_rule`, `delete_assignment_rule`, `reorder_assignment_rules`) |
 | Create a dynamic tag for a rule | `tags_write` `create` |
 | Override a risk score, accept a finding, or revert either | `config_risk_write` (below) |
+| Declare, change or delete a gateway | `gateways_write` (Declared gateways, above) |
 
 Read first, say what will change and for which agent, and wait for the user's yes. Pass a new `idempotency_key`
 for each new request; when a call's outcome is unknown (a timeout, a lost answer), resend the same request with the
