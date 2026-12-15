@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.23.0"
+  version: "1.24.0"
 ---
 
 # OpenLatch
@@ -68,9 +68,9 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
 | -- | --- |
 | Know who you act as | `whoami` |
 | See the org tree and its zones | `org_tree_read`, `zones_read` |
-| Read intent policies, or a past version of one | `policies_read` |
+| Read intent policies, a past version of one, or its learned decisions | `policies_read` |
 | Author, edit or restore an intent policy | the `openlatch-autonomy-zones` skill |
-| Change how an existing policy runs | `policies_write` |
+| Change how an existing policy runs, or remove a learned decision | `policies_write` |
 | Assign a zone, change the tree | `zones_write` |
 | Anomalies, Asks, holds | the `openlatch-triage` skill |
 | The agent record, sessions, ownership | the `openlatch-agents` skill |
@@ -82,12 +82,22 @@ Authoring a new intent policy, editing a ratified one and restoring an earlier v
 `openlatch-autonomy-zones` skill: the user approves the exact sentences before anything is put in force. Never use
 `call_write` to ratify.
 
-Two other writes are available here:
+Three other writes are available here:
 
 1. **Changing how an existing policy runs, moving it or copying it.** Read it with `policies_read`, show the user its
    sentences, then call `policies_write` with the `version` you read. A missing or stale version is refused. See
-   `references/change-policy-mode.md`.
+   `references/change-policy-mode.md`. Before a move to Enforce, call `policies_write` method `preview_mode`
+   (`public_id` in `params`, `mode` and `zone_id` in `body`, no `version`): it changes nothing and returns the
+   doubt rate of that zone (how often a rule could not tell whether a command broke it), a `warning` at or above the
+   limit and the hosts still on an older client. Show it to the user; the move is never refused for it.
+   `policies_read` method `doubt` reads the same rate over every zone the policy applies to.
 2. **Assigning a zone** with `zones_write`.
+3. **Removing a learned decision.** A policy learns automatic Allows and Blocks for similar commands (the same
+   program, kind of action and kind of place under one rule): a Block from a violation found after a command ran,
+   either verdict from a reviewer's answer at scope `shape`. List them with `policies_read` method
+   `learned_decisions` (Blocks first, with the cap per intent policy); remove one with `policies_write` method
+   `remove_learned_decision` (`public_id` and `learned_decision_id` in `params`, no `version`): it stops applying and
+   the same proof does not learn it again. Show the user the decision first.
 
 Writes keep the agent's permission prompt. Wait for the user's yes before any of them.
 
