@@ -4,7 +4,7 @@ description: Use to review OpenLatch anomalies, Asks and held tool calls - list 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.24.1"
+  version: "1.24.2"
 ---
 
 # OpenLatch triage
@@ -45,7 +45,9 @@ cannot support is refused with `SCOPE_UNAVAILABLE`.
 `shape` covers similar commands: the same program, kind of action and kind of place, for this rule. It becomes a
 learned decision of the intent policy, listed with `policies_read` method `learned_decisions`. It takes Allow only on a
 command that is not contained, and never Allow over a learned Block: its `verdicts` then read `block` alone. It is
-never the narrowest scope: say what it covers before you send it.
+never the narrowest scope: say what it covers before you send it. An answer at `shape` settles only the Ask's
+occurrences of that shape and containment: while another occurrence waits, the Ask stays `pending` and offers that
+one next. Read it again before you answer it.
 
 Read the item with `anomalies_read` or `asks_read`, state what you will answer and why, and wait for the user's
 yes. Pass a new `idempotency_key` for each new request; when a call's outcome is unknown (a timeout, a lost answer),
