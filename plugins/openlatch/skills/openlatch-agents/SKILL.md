@@ -4,7 +4,7 @@ description: Use to list OpenLatch agents and manage their record - owners, zone
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.24.2"
+  version: "1.25.0"
 ---
 
 # OpenLatch agents
@@ -23,6 +23,9 @@ for the concepts and the connect check.
 Always give the level beside any claim about what OpenLatch does for an agent.
 
 ## Read
+
+Use `agents_read` with `harness_settings`, `harness_files` or `harness_installs` for organization-wide
+configuration. Follow a row with `harness_row_agents` as described in [the agent record](references/agent-record.md).
 
 | To | Use |
 | -- | --- |
