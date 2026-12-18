@@ -4,7 +4,7 @@ description: Use to list OpenLatch agents and manage their record - owners, zone
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.25.0"
+  version: "1.26.0"
 ---
 
 # OpenLatch agents
@@ -76,7 +76,7 @@ each gateway's addresses to 5 (`ips_more` counts the rest); refs (`row_key`, `ke
 and cursors are whole: pass them back as they are. A fleet row whose agents are all on hosts that are not licensed is
 `locked`, its values `null`; an agent on such a host answers `HOST_NOT_LICENSED`. Cost and tokens stay in Economics.
 To find agents by model or gateway, query them: `WITH model_path HAS gateway_class = unknown`
-(`references/agent-query.md`). While the feature is not enabled for the organization the methods answer `NOT_FOUND`.
+(`references/agent-query.md`).
 
 ## Declared gateways
 
@@ -93,7 +93,7 @@ optional port). The client asks the user to confirm every call; say what will ch
 its code: `GATEWAY_VALUE_INVALID` (offer `details[0].suggestions` when present), `GATEWAY_WILDCARD_TOO_BROAD`,
 `GATEWAY_COVERS_PROVIDER_ENDPOINT` (a model provider's own endpoint is never a gateway), `GATEWAY_ALREADY_DECLARED`
 (`details[0].declaration_id` names the holder), `GATEWAY_DECLARATION_LIMIT` (500 per organization). A default budget is
-edited in the console only. While the feature is not enabled for the organization both tools answer `NOT_FOUND`.
+edited in the console only.
 
 ## Change
 
