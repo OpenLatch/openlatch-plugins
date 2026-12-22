@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.26.0"
+  version: "1.27.0"
 ---
 
 # OpenLatch
@@ -64,6 +64,9 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
   On macOS and Linux, Hermes Agent holds by retry: the action is refused until a person approves it, and the agent's
   retry then goes through. Elsewhere a hold degrades to pass and review: the action runs, flagged for review, and
   the record says so. Hermes Agent running in a container or on a machine without OpenLatch is not covered.
+  To configure Kiro alone, run `openlatch init --agent kiro`.
+  OpenLatch has not yet proven a hold on Kiro. Where it sees an action it cannot hold, the action runs, flagged for review. Kiro Web, Kiro Mobile, Kiro cloud sessions, Kiro Crew and folders Kiro does not trust are not covered.
+  OpenLatch claims no coverage for remote execution from a local window or for Kiro’s unproven default agent.
 
 ## Which tool when
 
