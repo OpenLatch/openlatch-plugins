@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.1"
+  version: "1.27.2"
 ---
 
 # OpenLatch
@@ -53,8 +53,9 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
   would have changed a request and never changes one. Never claim the agent follows the steer.
 - **Monitor** records and flags what a policy would have done; it never intervenes. Always say which mode you mean.
 - **Holding** is a setting of the zone, its Ask behaviour: *pass and review next time* or *hold until validated*,
-  inherited down the zone tree and overridable per policy. A hold waits on Claude Code, holds by retry on Cline,
-  and becomes allow-and-flag on Codex CLI, Cursor, OpenCode, GitHub Copilot and Devin. Antigravity asks natively
+  inherited down the zone tree and overridable per policy. A hold waits on Claude Code and holds by retry on
+  Cline. From client 0.11.22 it also holds by retry on Codex CLI, Grok Build, OpenCode, GitHub Copilot and Devin, not
+  yet observed live; on an older client a hold on these agents becomes allow-and-flag. Antigravity asks natively
   when an Ask is delivered to the agent and a person is at the keyboard; in print mode (`agy -p`), and on a surface
   where a hook cannot wait, a hold becomes allow-and-flag. Pi holds in its terminal UI and over RPC; in print and
   JSON mode a hold becomes allow-and-flag. DeepSeek Harness asks through its own approval prompt when the policy sends
