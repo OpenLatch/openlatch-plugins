@@ -4,12 +4,12 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.0"
+  version: "1.27.1"
 ---
 
 # OpenLatch
 
-OpenLatch is the execution control layer for enterprise AI agents. It lets an enterprise give agents more
+OpenLatch is the authority layer for enterprise AI agents. It lets an enterprise give agents more
 autonomy without losing control: policies are checked against what an agent actually does, before it does it.
 
 ## Connect check
