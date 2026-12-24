@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.2"
+  version: "1.27.3"
 ---
 
 # OpenLatch
@@ -55,10 +55,10 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
 - **Holding** is a setting of the zone, its Ask behaviour: *pass and review next time* or *hold until validated*,
   inherited down the zone tree and overridable per policy. A hold waits on Claude Code and holds by retry on
   Cline. From client 0.11.22 it also holds by retry on Codex CLI, Grok Build, OpenCode, GitHub Copilot and Devin, not
-  yet observed live; on an older client a hold on these agents becomes allow-and-flag. Antigravity asks natively
-  when an Ask is delivered to the agent and a person is at the keyboard; in print mode (`agy -p`), and on a surface
-  where a hook cannot wait, a hold becomes allow-and-flag. Pi holds in its terminal UI and over RPC; in print and
-  JSON mode a hold becomes allow-and-flag. DeepSeek Harness asks through its own approval prompt when the policy sends
+  yet observed live; on an older client a hold on these agents becomes allow-and-flag. A hold on Antigravity
+  becomes allow-and-flag; under *pass and review next time*, Antigravity asks natively if an Ask is delivered to the
+  agent and a person is at the keyboard, which is not a hold. Pi holds in its terminal UI and over RPC; in print and
+  JSON mode and on prompts, a hold becomes allow-and-flag. DeepSeek Harness asks through its own approval prompt when the policy sends
   the Ask to the agent, but cannot hold: a hold becomes allow-and-flag. WorkBuddy has no native ask: a hold becomes
   allow-and-flag. Mistral Vibe holds by retry: the action is refused until a person approves it, and the agent's
   retry then goes through; Vibe cloud sessions and hosted Vibe workspaces are not covered.
