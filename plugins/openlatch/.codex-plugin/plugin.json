@@ -12,7 +12,7 @@
         "developerName": "OpenLatch",
         "displayName": "OpenLatch",
         "logo": "./assets/icon.png",
-        "shortDescription": "Triage and manage your AI agents' execution control",
+        "shortDescription": "Manage your agents' policies, zones, and reviews",
         "websiteURL": "https://openlatch.ai"
       }
     }
@@ -23,11 +23,11 @@
     "developerName": "OpenLatch",
     "displayName": "OpenLatch",
     "logo": "./assets/icon.png",
-    "shortDescription": "Triage and manage your AI agents' execution control",
+    "shortDescription": "Manage your agents' policies, zones, and reviews",
     "websiteURL": "https://openlatch.ai"
   },
   "mcpServers": "./.mcp.json",
   "name": "openlatch",
   "skills": "./skills/",
-  "version": "1.27.3"
+  "version": "1.27.4"
 }
