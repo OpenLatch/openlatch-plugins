@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.4"
+  version: "1.27.5"
 ---
 
 # OpenLatch
@@ -20,6 +20,8 @@ https://docs.openlatch.ai/guides/agents/mcp-setup/ and stop. Everything you do r
 user's role.
 
 ## Version check
+
+Skip this check when you loaded this skill from the OpenLatch MCP server: the server serves its current version.
 
 These skills are versioned. Read
 https://raw.githubusercontent.com/OpenLatch/openlatch-plugins/main/plugins/openlatch/.claude-plugin/plugin.json,

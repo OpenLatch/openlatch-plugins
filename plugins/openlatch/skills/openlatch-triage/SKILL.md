@@ -4,7 +4,7 @@ description: Use to review OpenLatch anomalies, Asks and held tool calls - list 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.4"
+  version: "1.27.5"
 ---
 
 # OpenLatch triage
