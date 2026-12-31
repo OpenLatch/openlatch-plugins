@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.29.1"
+  version: "1.29.2"
 ---
 
 # Author an intent policy
@@ -131,8 +131,9 @@ delete is refused until those tables are renamed or aligned. The `openlatch-agen
 - **Restore** an earlier version: `policies_read` method `version` with the `public_id` and the `version` in
   `params`, show the user its sentences and messages, then `policies_ratify` method `restore` with that `version`,
   those sentences and, in `messages`, those messages: each intent policy's `message` and, as `kind` `case`, the
-  `message` of each of its `cases` and `learned_cases`, one entry per case even when two are alike. Its
-  `rule_messages` say which rule sends what: never build the list from them. The restore makes a new version; it does not rewrite history.
+  `message` of each of its `cases` and `learned_cases`, one entry per case even when two are alike. A case whose
+  `outcome_source` is `case` is listed for its message only: never show it to the user as a test result. The
+  intent policy's `rule_messages` say which rule sends what: never build the list from them. The restore makes a new version; it does not rewrite history.
 
 ## Reference
 
