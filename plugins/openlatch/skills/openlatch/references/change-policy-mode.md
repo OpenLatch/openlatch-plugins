@@ -48,16 +48,20 @@ so. An open edit draft is refused (`EDIT_DRAFT_OPEN`): ratify or discard it firs
 ## Copy a policy to a zone
 
 `copy` creates a new policy at once: version 1, ratified, in force in the target zone in the source's mode. It is a
-ratification, so show the user every sentence of the version in force and the mode the copy runs in, and name the zone.
+ratification, so show the user every sentence of the version in force, every message it carries and the mode the copy
+runs in, and name the zone.
 In Enforce it blocks matching actions there at the next policy update.
 
 1. Read it with `policies_read` `get`.
 2. `policies_write` with method `copy`, the `public_id` and `dry_run: true` in `params`, the target `zone_id`,
    `mode` (the mode you showed) and `sentences` (exactly the sentences you showed) in `body`, and the `version` you
-   read. Show the user the answer, as for a move.
-3. After the user agrees, send the same call without `dry_run` and with a new `idempotency_key`.
+   read. Show the user the answer, as for a move, and its `messages`: the owner messages the copy puts in force.
+3. After the user agrees, send the same call without `dry_run` and with a new `idempotency_key`. When step 2 listed
+   messages, add them to `body` as `messages`, each `{sentence, kind, text}` exactly as listed, the `text` without its
+   `untrusted_agent_content` wrapper.
 
-A missing or altered sentence is refused (`SENTENCES_REQUIRED`, `SENTENCES_MISMATCH`), and a mode that changed since
+A missing or altered sentence is refused (`SENTENCES_REQUIRED`, `SENTENCES_MISMATCH`), so is a missing or altered
+message (`RATIFY_MESSAGES_REQUIRED`, `RATIFY_MESSAGES_MISMATCH`), and a mode that changed since
 you showed it is refused (`POLICY_MODE_CHANGED`): read the policy again and show it before another try. The copy has its own id and
 history and names its source; the source's evidence stays with the source. Copying into the policy's own zone is
 allowed.
