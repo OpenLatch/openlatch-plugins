@@ -1,9 +1,6 @@
 {
   "mcpServers": {
     "openlatch": {
-      "headers": {
-        "X-OpenLatch-Skills": "bundled"
-      },
       "type": "http",
       "url": "https://app.openlatch.ai/mcp"
     }
