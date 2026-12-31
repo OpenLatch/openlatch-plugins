@@ -8,6 +8,13 @@
   "homepage": "https://docs.openlatch.ai/guides/agents/overview/",
   "icon": "./assets/icon.png",
   "license": "Apache-2.0",
+  "mcpServers": {
+    "openlatch": {
+      "headersHelper": "cat skills-header.json || type skills-header.json",
+      "type": "http",
+      "url": "https://app.openlatch.ai/mcp"
+    }
+  },
   "name": "openlatch",
-  "version": "1.29.0"
+  "version": "1.29.1"
 }
