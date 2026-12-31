@@ -17,7 +17,9 @@ Update with `/plugin marketplace update openlatch`.
 
 ### claude.ai
 
-Open **Customize > Plugins > Add > Add marketplace** and enter `OpenLatch/openlatch-plugins`.
+Add the MCP server alone: open **Plugins > Add > Add custom connector**, enter `https://app.openlatch.ai/mcp` and sign in. In a chat, the connector offers the OpenLatch skills beside the tools; there is nothing else to install. Your organization or your plan may not offer skills from connectors: see [where they load](https://claude.com/docs/connectors/building/skills#where-your-skills-load).
+
+If yours does not, use the plugin: open **Plugins > Add > Add marketplace** and enter `OpenLatch/openlatch-plugins`. When you connect it, claude.ai may refuse the plugin's request header ("This header name isn't approved"): remove the `x-openlatch-skills` row, then select **Add**. Use one route, not both, or each skill can appear twice.
 
 For an organization that blocks personal marketplaces, each [release](https://github.com/OpenLatch/openlatch-plugins/releases) carries archives built from this repository: `openlatch-plugin.zip` for **Upload plugin**, and one `<skill>.zip` per skill for **Customize > Skills**. The latest are at `releases/latest/download/openlatch-plugin.zip` and `releases/latest/download/<skill>.zip`.
 
@@ -31,11 +33,11 @@ codex plugin marketplace add OpenLatch/openlatch-plugins
 
 ### Other agents
 
-Install the skills with the instructions on [docs.openlatch.ai](https://docs.openlatch.ai/guides/agents/skills/).
+Install the skills with the instructions on [docs.openlatch.ai](https://docs.openlatch.ai/guides/agents/overview/).
 
 ## Connect
 
-The plugin points your agent at `https://app.openlatch.ai/mcp`. You sign in with your OpenLatch account in the browser and approve the agent; no key is pasted anywhere. Setup guides for each agent are on [docs.openlatch.ai](https://docs.openlatch.ai/guides/agents/mcp-setup/).
+The plugin points your agent at `https://app.openlatch.ai/mcp`. You sign in with your OpenLatch account in the browser and approve the agent; no key is pasted anywhere. Setup guides for each agent are on [docs.openlatch.ai](https://docs.openlatch.ai/guides/agents/overview/).
 
 ## Support
 
