@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.27.6"
+  version: "1.28.0"
 ---
 
 # Author an intent policy
@@ -84,11 +84,14 @@ layer that places them). `target_zone` is where the zone's intent policies go, n
 destinations, wait for their yes, then send the same call without `dry_run`; its answer carries the `destinations` of
 the moves it made and `moved_agents`: on a zone delete the agents whose zone changed, on an org unit delete the agents
 whose accountable org unit moved to the parent. The delete also moves the zone's dictionary tables up to the zone
-above; the preview's `dictionary_conflicts` lists each table that would clash there, and a non-empty list means the
+above; `retired_with_move` counts the policies managed from the inventory, which are deleted with the zone even when the
+others move up; the preview's `dictionary_conflicts` lists each table that would clash there, and a non-empty list means the
 delete is refused until those tables are renamed or aligned. The `openlatch-agents` skill has the full walk-through.
 
 ## Edit and restore
 
+- A policy managed from the inventory (`managed_kind` set) is never edited, restored or copied into a preset: the call
+  is refused (`MANAGED_POLICY`). Its sentences change only in the inventory.
 - **Edit** a ratified policy: `policies_read` method `get` for its `version`, then `drafts_write` method `edit` with
   that `version` in the body. It opens an edit draft that carries the ratified sentences; change what the user asks
   for, then run the same journey from the interview on. Another person may already hold an edit draft
