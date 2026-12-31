@@ -23,6 +23,13 @@ the mode you mean.
 cannot be used again, and its agents stop running it: say so). Read its description before using one, and confirm with
 the user first. A new policy, or a preset, starts a draft: use the `openlatch-autonomy-zones` skill.
 
+## A policy managed from the inventory
+
+A policy whose `managed_kind` is set is written from inventoried items, not from a brief: its sentences change only in
+the inventory. You can rename it, set it to Monitor or Enforce, promote it and delete it. Editing it, restoring an
+earlier version, moving or copying it, setting it to Disabled, changing its Ask settings and saving it as a preset are
+refused (`MANAGED_POLICY`): tell the user, and do not try another way.
+
 ## Move a policy to another zone
 
 A policy is in one zone at a time, and `move` changes which one.
