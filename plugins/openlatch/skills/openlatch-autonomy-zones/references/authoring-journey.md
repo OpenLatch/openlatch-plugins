@@ -4,13 +4,16 @@
 
 | Step | Tool and method | You get |
 | ---- | --------------- | ------- |
-| Limits | `drafts_read` `metadata` | The entries you can start from, the limits, whether speech is available; refused with `AI_NOT_ENABLED` when AI authoring is off |
+| Limits | `drafts_read` `metadata` | The entries you can start from, the limits, whether speech is available, `custom_messages` (whether messages and test cases of the user's own are available); refused with `AI_NOT_ENABLED` when AI authoring is off |
 | Brief | `drafts_write` `paste` | A `source` with its `id`: the text is kept as written |
 | Draft | `drafts_write` `create` | A `public_id` and the `job_id` of the grounding job (`null` for a built-in preset: it arrives grounded, nothing to poll) |
-| Read | `drafts_read` `get` | The draft: `revision`, `zone_ids`, `mode`, `preparation`, its intent policies with sentence, `capability`, `cards`, `cases`, `confirmed`, and the `replay` |
-| Read a large draft | `drafts_read` `get` with `params: {projection: "summary"}` | The same draft with every intent policy's `cases` empty and its `case_count` instead. Use it when `get` is refused as too large, as it often is for a framework preset: it gives each intent policy's `id` to answer and confirm it |
+| Read | `drafts_read` `get` | The draft: `revision`, `zone_ids`, `mode`, `preparation`, its intent policies with sentence, `message`, `capability`, `cards`, `cases`, `confirmed`, and the `replay` |
+| Read a large draft | `drafts_read` `get` with `params: {projection: "summary"}` | The same draft with every intent policy's `cases` empty, its `case_count` and its `case_messages` instead. Use it when `get` is refused as too large, as it often is for a framework preset: it gives each intent policy's `id` to answer and confirm it. `case_messages` holds the message of each test case that carries one: show them, and send each entry in the ratify's `messages` with `kind` `case`, alike ones included |
 | Answer | `drafts_write` `answer` | The intent policy with the card answered. `body`: `card_key` and `choice` (`accept` or `change`, with `values`, `question` or `fallback` as the card asks) |
 | Confirm | `drafts_write` `patch_policy` | The intent policy with `confirmed`. Its `body` may also change the `sentence` or the `dimension`; a changed sentence is grounded again by a job |
+| Message | `drafts_write` `patch_policy` | The intent policy with its `message`. `body`: `message` (`null` clears it) and the `revision` you read. The draft's revision moves; nothing is grounded again |
+| Propose a test case | `drafts_write` `propose_case` | A `job_id`; the job's `result` is `{body, summary}`. `body`: `description`, the action in the user's words. Nothing is written to the draft |
+| Add a test case | `drafts_write` `add_case` | The intent policy with the case (`origin: authored`) and the `job_id` that runs it. `body`: the draft's `revision`, the proposed `body`, `expect` (`allow`, `ask` or `block`), and optionally `description` and `message` |
 | Zones | `drafts_write` `set_zones` | The draft with its `zone_ids` and `mode` |
 | Prepare | `drafts_write` `prepare` | A `job_id`. `body`: the `revision` you read |
 | Replay | `drafts_write` `replay` | A `job_id`: replays the draft against recorded actions, newest first, for at most 15 seconds. `body` `cursor`: the replay's `next_cursor`, to replay the next, older slice |
@@ -51,16 +54,24 @@ Pass one of these as `key` to `drafts_read` method `presets` to read that preset
 | ---- | ------- | -- |
 | `SENTENCES_REQUIRED` | The ratify carried no sentences | Read the draft, show the sentences, send them |
 | `SENTENCES_MISMATCH` | The sentences are not the ones this call puts in force | Read the draft again with `drafts_read` `get`, show the user what it holds now, and send exactly those |
+| `RATIFY_MESSAGES_REQUIRED` | An intent policy or a test case carries a message and the ratify named none | Read the draft, show each message beside its sentence, send them in `messages` |
+| `RATIFY_MESSAGES_MISMATCH` | The messages are not the ones this call puts in force | Read the draft again, show the user its messages now, and send exactly those |
+| `CUSTOM_MESSAGES_UNAVAILABLE` | Messages and test cases of the user's own are not available on this site | Tell the user; author the policy without them |
+| `MESSAGE_TOO_LONG` · `MESSAGE_CONTAINS_SECRET` · `MESSAGE_NOT_ALLOWED` | The text is over its limit, holds something that looks like a secret, or has no rule to carry it | Tell the user which, and ask for another text |
+| `CASE_BODY_INVALID` | The body of the test case is not one the checks can run | Fix the field the details name, or start from `propose_case` |
+| `AUTHORED_CASE_LIMIT` | The intent policy holds all the test cases of the user's own it can | Tell the user |
+| `CASE_PROPOSAL_RATE_LIMITED` | Too many proposals this hour | Wait the seconds `retry_after` names; do not loop |
 | `DRAFT_NOT_PREPARED` | The draft was not prepared at this revision | `drafts_write` `prepare`, poll the job, then ratify |
 | `DRAFT_REVISION_STALE` | The draft changed since the revision you sent; on a discard, it was discarded and opened again since you read it, and the newer draft stays | Read it again, show the user what changed, and use the new `revision` (on a discard, the new `opened_at`) |
 | `EDIT_DRAFT_STALE` | The ratified policy changed since the edit draft opened | Read the policy again; open a new edit draft if the user still wants the change |
 | `NO_ZONE` | The draft names no zone, or the policy to edit is in no zone | Choose a zone for a new draft; a policy in no zone cannot be edited |
-| `AI_NOT_ENABLED` | AI authoring is off for the organization | Start from a built-in preset instead |
+| `AI_NOT_ENABLED` | AI authoring is off for the organization | Start from a built-in preset instead; an existing policy can still be edited (`edit`), without changing a sentence |
 | `PREPARATION_TIMED_OUT` | The `error.code` of a `prepare` job that ran too long | Tell the user; do not retry in a loop |
 | `FORBIDDEN` | The user's role does not allow authoring | Say which role is needed and ask an organization admin |
 | `JOB_ALREADY_EXISTS` | A job of this kind is running for the draft | Poll it with `drafts_read` `job` |
 
-A `prepare` job that ends `failed` carries an `error.code`. A retryable error is retried once with a new `prepare`;
+A `propose_case` job that ends `failed` with `CASE_PROPOSAL_FAILED` found no agent action in the description: ask the
+user to say what the agent does. A `prepare` job that ends `failed` carries an `error.code`. A retryable error is retried once with a new `prepare`;
 anything else is reported to the user as it is.
 
 ## Reading the evidence for the user
