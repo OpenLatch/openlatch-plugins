@@ -4,7 +4,7 @@ description: Use for OpenLatch through its MCP server - Autonomy Zone, intent po
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.29.2"
+  version: "1.31.0"
 ---
 
 # OpenLatch
@@ -79,6 +79,7 @@ Every covered action gets one verdict before it runs: Allow, Ask, Block or Optim
 | See the org tree and its zones | `org_tree_read`, `zones_read` |
 | Read intent policies, a past version of one, or its learned decisions | `policies_read` |
 | Author, edit or restore an intent policy | the `openlatch-autonomy-zones` skill |
+| Block or unblock an inventory item in a zone | the `openlatch-autonomy-zones` skill |
 | Change how an existing policy runs, or remove a learned decision | `policies_write` |
 | Assign a zone, change the tree | `zones_write` |
 | Anomalies, Asks, holds | the `openlatch-triage` skill |

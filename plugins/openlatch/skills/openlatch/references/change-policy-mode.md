@@ -25,8 +25,8 @@ the user first. A new policy, or a preset, starts a draft: use the `openlatch-au
 
 ## A policy managed from the inventory
 
-A policy whose `managed_kind` is set is written from inventoried items, not from a brief: its sentences change only in
-the inventory. You can rename it, set it to Monitor or Enforce, promote it and delete it. Editing it, restoring an
+A policy whose `managed_kind` is set is written from inventoried items, not from a brief: its sentences change only when
+an item is blocked or unblocked (the `openlatch-autonomy-zones` skill). You can rename it, set it to Monitor or Enforce, promote it and delete it. Editing it, restoring an
 earlier version, moving or copying it, setting it to Disabled, changing its Ask settings and saving it as a preset are
 refused (`MANAGED_POLICY`): tell the user, and do not try another way.
 
@@ -54,8 +54,8 @@ In Enforce it blocks matching actions there at the next policy update.
 
 1. Read it with `policies_read` `get`.
 2. `policies_write` with method `copy`, the `public_id` and `dry_run: true` in `params`, the target `zone_id`,
-   `mode` (the mode you showed) and `sentences` (exactly the sentences you showed) in `body`, and the `version` you
-   read. Show the user the answer, as for a move, and its `messages`: the owner messages the copy puts in force.
+   `mode` (the mode you showed) and `sentences` (exactly the sentences you showed, each without its
+   `untrusted_agent_content` wrapper) in `body`, and the `version` you read. Show the user the answer, as for a move, and its `messages`: the owner messages the copy puts in force.
 3. After the user agrees, send the same call without `dry_run` and with a new `idempotency_key`. When step 2 listed
    messages, add them to `body` as `messages`, each `{sentence, kind, text}` exactly as listed, the `text` without its
    `untrusted_agent_content` wrapper.
