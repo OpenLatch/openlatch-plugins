@@ -19,7 +19,7 @@ Update with `/plugin marketplace update openlatch`.
 
 Add the MCP server alone: open **Plugins > Add > Add custom connector**, enter `https://app.openlatch.ai/mcp` and sign in. In a chat, the connector offers the OpenLatch skills beside the tools; there is nothing else to install. Your organization or your plan may not offer skills from connectors: see [where they load](https://claude.com/docs/connectors/building/skills#where-your-skills-load).
 
-If yours does not, use the plugin: open **Plugins > Add > Add marketplace** and enter `OpenLatch/openlatch-plugins`. When you connect it, claude.ai may refuse the plugin's request header ("This header name isn't approved"): remove the `x-openlatch-skills` row, then select **Add**. Use one route, not both, or each skill can appear twice.
+If yours does not, use the plugin: open **Plugins > Add > Add marketplace** and enter `OpenLatch/openlatch-plugins`. claude.ai warns that the plugin includes components that run code; select **Continue**. Then connect its MCP server and sign in. Each skill can appear twice in a chat, from the plugin and from the server: both copies are the same. Connect one route, not both.
 
 For an organization that blocks personal marketplaces, each [release](https://github.com/OpenLatch/openlatch-plugins/releases) carries archives built from this repository: `openlatch-plugin.zip` for **Upload plugin**, and one `<skill>.zip` per skill for **Customize > Skills**. The latest are at `releases/latest/download/openlatch-plugin.zip` and `releases/latest/download/<skill>.zip`.
 
