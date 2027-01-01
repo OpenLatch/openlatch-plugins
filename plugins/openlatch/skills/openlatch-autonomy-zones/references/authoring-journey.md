@@ -19,6 +19,11 @@
 | Replay | `drafts_write` `replay` | A `job_id`: replays the draft against recorded actions, newest first, for at most 15 seconds. `body` `cursor`: the replay's `next_cursor`, to replay the next, older slice |
 | Ratify | `policies_ratify` `draft` | The ratified policy, or a refusal below |
 
+A summary over several pages repeats the draft's own fields on each one, with `intent_policies_total`. A row with
+`continued` holds more `case_messages` of the intent policy with the same `id`: send those too. Every page carries the
+draft's `revision`. When it differs from the page before, the draft changed: read it again from the first page. A ratify
+with an older `revision` is refused with `DRAFT_NOT_PREPARED`.
+
 Between `drafts_read` `job` polls, do not run a standalone foreground shell `sleep`: start a background wait
 (`run_in_background: true`) or use the client's native wait/scheduler tool and poll again after its completion
 notification arrives. Inside a foreground subagent, ending a turn kills background shell waits: use a native wait tool
