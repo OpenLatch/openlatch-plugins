@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.32.0"
+  version: "1.32.1"
 ---
 
 # Author an intent policy
@@ -37,18 +37,18 @@ for each intent policy:
       a test case of the user's own   ->  drafts_write propose_case, poll, show it, then add_case (revision, body, expect)
 drafts_write set_zones (zone_ids, mode)
 drafts_write prepare (revision)  ->  poll drafts_read job
-drafts_read get: show the sentences and their messages, the failing cases, the replay
+drafts_read get (every page, no projection): show the sentences and their messages, the failing cases, the replay
 policies_ratify draft (public_id, revision, sentences, messages)    <- the user approves this call
 ```
 
 Read a preset one at a time: `drafts_read` method `presets` with its `key` (the keys are in the authoring journey
 reference). Without `key`, the answer lists each preset without its rules, with its `rule_count`.
 
-If `get` is refused as too large, as it often is for a framework preset draft, read it with
-`params: {projection: "summary"}` and confirm each intent policy from that read (see the authoring journey reference).
-A summary still too large comes back with `truncated` true, and `message` says what was left out. While `next_page` is
-not null, call again with it added to `params`: read every page before you answer, confirm or ratify, and start again if
-`revision` or `opened_at` changes between pages.
+A draft too large for one answer, as a framework preset draft often is, comes back with `truncated` true, and `message`
+says what was left out. While `next_page` is not null, call again with it added to `params`: read every page before you
+say which test cases fail, answer, confirm or ratify, and start again if `revision` or `opened_at` changes between
+pages. To answer and confirm intent policies, `params: {projection: "summary"}` is the shorter read: it leaves the test
+cases out. To show the failing cases, read without it (see the authoring journey reference).
 
 A write that starts a job answers with a `job_id`. Poll it with `drafts_read` method `job` until it is `succeeded`
 or `failed`; never wait on one inside a call. Between polls, never run a standalone foreground shell `sleep` (clients
