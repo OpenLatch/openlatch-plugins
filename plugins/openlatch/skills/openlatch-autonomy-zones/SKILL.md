@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.31.0"
+  version: "1.31.2"
 ---
 
 # Author an intent policy
@@ -45,6 +45,9 @@ reference). Without `key`, the answer lists each preset without its rules, with 
 
 If `get` is refused as too large, as it often is for a framework preset draft, read it with
 `params: {projection: "summary"}` and confirm each intent policy from that read (see the authoring journey reference).
+A summary still too large comes back with `truncated` true, and `message` says what was left out. While `next_page` is
+not null, call again with it added to `params`: read every page before you answer, confirm or ratify, and start again if
+`revision` or `opened_at` changes between pages.
 
 A write that starts a job answers with a `job_id`. Poll it with `drafts_read` method `job` until it is `succeeded`
 or `failed`; never wait on one inside a call. Between polls, never run a standalone foreground shell `sleep` (clients
@@ -134,6 +137,11 @@ delete is refused until those tables are renamed or aligned. The `openlatch-agen
   `message` of each of its `cases` and `learned_cases`, one entry per case even when two are alike. A case whose
   `outcome_source` is `case` is listed for its message only: never show it to the user as a test result. The
   intent policy's `rule_messages` say which rule sends what: never build the list from them. The restore makes a new version; it does not rewrite history.
+- **A policy too large for one answer** comes back from `policies_read` `get` or `version` with `truncated` true, and
+  `message` says what was left out. When the test cases were, each intent policy has `case_messages` in place of its
+  `cases` and `learned_cases`: send each entry with `kind` `case`, alike ones included. A row with `continued` holds
+  more `case_messages` of the intent policy with the same `id`. While `next_page` is not null, call again with its
+  `offset` in `params`: a restore or a copy needs every page.
 
 ## Block inventory items in a zone
 
