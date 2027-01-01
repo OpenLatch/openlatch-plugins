@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.32.2"
+  version: "1.32.3"
 ---
 
 # Author an intent policy
@@ -59,7 +59,10 @@ kills background shell waits — use a native wait tool if available, or return 
 poll. If background waits are unavailable or refused, tell the user the job is still running and ask before polling
 again. Read the draft again with `drafts_read` method `get` after each job. When an intent policy has
 `needs_grounding` true with `busy` and `drafting` null, its current sentence and steer are not grounded and no job is
-doing it, so its test cases have no `outcome`: send the same `sentence` again with `patch_policy` to retry.
+doing it, so its test cases have no `outcome`: send the same `sentence` again with `patch_policy` to retry. When its
+`drafting` has `state` `failed`, the drafting job stopped before it was ready and its `sentence` reads empty: send
+`retry` true with `patch_policy` instead, once for the draft, since the job also prepares every other one left
+unprepared.
 
 ## The interview
 
