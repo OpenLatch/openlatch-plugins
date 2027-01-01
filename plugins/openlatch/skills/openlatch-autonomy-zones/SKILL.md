@@ -4,7 +4,7 @@ description: Use to author, edit or restore an OpenLatch intent policy with the 
 license: Apache-2.0
 compatibility: "Needs the OpenLatch MCP server connected"
 metadata:
-  version: "1.32.1"
+  version: "1.32.2"
 ---
 
 # Author an intent policy
@@ -57,7 +57,9 @@ such as Claude Code block standalone `sleep` commands): start a short wait with 
 once its completion notification arrives. Inside a foreground subagent (such as a Claude Code subagent), ending a turn
 kills background shell waits — use a native wait tool if available, or return the `job_id` to the parent session to
 poll. If background waits are unavailable or refused, tell the user the job is still running and ask before polling
-again. Read the draft again with `drafts_read` method `get` after each job.
+again. Read the draft again with `drafts_read` method `get` after each job. When an intent policy has
+`needs_grounding` true with `busy` and `drafting` null, its current sentence and steer are not grounded and no job is
+doing it, so its test cases have no `outcome`: send the same `sentence` again with `patch_policy` to retry.
 
 ## The interview
 
