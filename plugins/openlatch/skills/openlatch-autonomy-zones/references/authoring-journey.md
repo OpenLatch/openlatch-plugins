@@ -8,7 +8,7 @@
 | Brief | `drafts_write` `paste` | A `source` with its `id`: the text is kept as written |
 | Draft | `drafts_write` `create` | A `public_id` and the `job_id` of the grounding job (`null` for a built-in preset: it arrives grounded, nothing to poll) |
 | Read | `drafts_read` `get` | The draft: `revision`, `zone_ids`, `mode`, `preparation`, its intent policies with sentence, `message`, `capability`, `interview`, `cards`, `cases`, `confirmed`, and the `replay` |
-| Read a large draft | `drafts_read` `get` with `params: {projection: "summary"}` | The same draft with every intent policy's `cases` empty, its `case_count` and its `case_messages` instead. Use it when `get` is refused as too large, as it often is for a framework preset: it gives each intent policy's `id` to answer and confirm it. `case_messages` holds the message of each test case that carries one: show them, and send each entry in the ratify's `messages` with `kind` `case`, alike ones included |
+| Read a large draft | `drafts_read` `get` with `params: {projection: "summary"}` | The same draft with every intent policy's `cases` empty, its `case_count` and its `case_messages` instead. Use it when `get` comes back in pages, as it often does for a framework preset: it is shorter, and gives each intent policy's `id` to answer and confirm it. It holds no test case: read without it to show the failing ones. `case_messages` holds the message of each test case that carries one: show them, and send each entry in the ratify's `messages` with `kind` `case`, alike ones included |
 | Answer | `drafts_write` `answer` | The intent policy with the card answered. `body`: `card_key` and `choice` (`accept` or `change`, with `values`, `question` or `fallback` as the card asks) |
 | Start the interview | `drafts_write` `start_interview` | The intent policy and the `job_id` that writes its first questions, or runs again the step that failed. `job_id` is `null` when there is nothing to start |
 | Answer the interview | `drafts_write` `answer_interview` | The intent policy, and the next round's `job_id` once no question is open. `body`: `revision` (the interview's) and `answers`, each `{question_id}` with `choice` and `text` (the option's exact label), `choice` `other` and `text` (the user's words), `values` (the whole list) or `text`. All are saved, or none |
@@ -23,9 +23,12 @@
 | Replay | `drafts_write` `replay` | A `job_id`: replays the draft against recorded actions, newest first, for at most 15 seconds. `body` `cursor`: the replay's `next_cursor`, to replay the next, older slice |
 | Ratify | `policies_ratify` `draft` | The ratified policy, or a refusal below |
 
-A summary over several pages repeats the draft's own fields on each one, with `intent_policies_total`. A row with
-`continued` holds more `case_messages` of the intent policy with the same `id`: send those too. Every page carries the
-draft's `revision`. When it differs from the page before, the draft changed: read it again from the first page. A ratify
+A draft over several pages repeats its own fields on each one, with `intent_policies_total`. In a summary, a row with
+`continued` holds more `case_messages` of the intent policy with the same `id`: send those too. In a full read, each
+intent policy comes with all its `cases`, unless it is too large for a page alone: it then carries `cases_from`, the
+position of the first case given, and `case_count`, how many there are in all, and its `continued` rows hold the next
+ones. The `index` of a test case to change or remove is then `cases_from` plus its position in the row. Every page
+carries the draft's `revision`. When it differs from the page before, the draft changed: read it again from the first page. A ratify
 with an older `revision` is refused with `DRAFT_NOT_PREPARED`.
 
 Between `drafts_read` `job` polls, do not run a standalone foreground shell `sleep`: start a background wait
